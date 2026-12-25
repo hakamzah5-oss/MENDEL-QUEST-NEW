@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MENDEL QUEST: Petualangan Pewarisan Sifat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Fredoka untuk tampilan ramah siswa SMP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            pea: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+            },
+            dna: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            quest: {
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 50%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Animasi sederhana */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: float 3.2s ease-in-out infinite;
+    }
+    @keyframes splitLeft {
+      0%, 20% { transform: translate(0, 0); }
+      50%, 80% { transform: translate(-24px, 18px); }
+      100% { transform: translate(0, 0); }
+    }
+    @keyframes splitRight {
+      0%, 20% { transform: translate(0, 0); }
+      50%, 80% { transform: translate(24px, 18px); }
+      100% { transform: translate(0, 0); }
+    }
+    .anim-split-left { animation: splitLeft 3.5s ease-in-out infinite; }
+    .anim-split-right { animation: splitRight 3.5s ease-in-out infinite; }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .punnett-cell:hover {
+      transform: scale(1.04);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Navigation & Global Progress Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="goToView('home')" class="flex items-center gap-2 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center text-white shadow">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2C7 2 5 7 12 12s5 10 0 10" stroke-linecap="round"/>
+            <path d="M12 2c5 0 7 5 0 10s-5 10 0 10" stroke-linecap="round"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="18" x2="16" y2="18"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block leading-tight">
+          <div class="font-display font-bold text-emerald-700 text-sm tracking-wide">MENDEL QUEST</div>
+          <div class="text-[11px] font-semibold text-blue-600">Petualangan Pewarisan Sifat</div>
+        </div>
+      </button>
+
+      <!-- Progress Belajar -->
+      <div class="flex-1 max-w-md mx-2">
+        <div class="flex justify-between text-xs font-bold mb-1">
+          <span class="text-slate-600">Progres Belajar</span>
+          <span id="global-progress-text" class="text-emerald-700">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-yellow-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button onclick="openGuideModal()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs sm:text-sm border border-blue-200 transition">
+        ? Petunjuk
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main id="app-container" class="max-w-5xl mx-auto px-4 py-6 sm:py-8 pb-16">
+    <!-- Konten dirender secara dinamis oleh JavaScript -->
+  </main>
+
+  <!-- Modal Petunjuk -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-blue-100 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-2xl font-bold text-blue-700">Petunjuk Petualangan</h3>
+        <button onclick="closeGuideModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div class="space-y-3 text-sm sm:text-base text-slate-700">
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <strong class="text-emerald-800">1. Pelajari Semua Materi</strong>
+          <p class="mt-0.5">Klik <b>MULAI BELAJAR</b> lalu selesaikan Materi 1 hingga Materi 4. Jangan lupa jawab kuis singkat di setiap halaman materi!</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+          <strong class="text-blue-800">2. Kerjakan Kuis Pemahaman</strong>
+          <p class="mt-0.5">Setelah 4 materi selesai, kerjakan 5 soal evaluasi gabungan untuk membuka akses ke <b>MULAI GAME</b>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-yellow-50 border border-yellow-200">
+          <strong class="text-amber-800">3. Taklukkan 5 Level Mendel Quest</strong>
+          <p class="mt-0.5">Kamu memiliki <b>3 nyawa (hati)</b>. Jawab pertanyaan di setiap level dengan tepat untuk meraih skor tertinggi dan gelar <b>Master Genetika</b>!</p>
+        </div>
+      </div>
+      <button onclick="closeGuideModal()" class="mt-5 w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-lg shadow-md">
+        Mengerti, Ayo Mulai!
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification (pengganti alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl bg-slate-800 text-white text-sm font-bold shadow-xl transition"></div>
+
+  <script>
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const state = {
+      currentView: 'home',
+      completed: {
+        m1: false,
+        m2: false,
+        m3: false,
+        m4: false,
+        quizAkhir: false
+      },
+      miniQuizAnswers: {}, // key: `${moduleId}_${qIdx}`
+      finalQuiz: {
+        index: 0,
+        score: 0,
+        selected: null,
+        finished: false
+      },
+      game: {
+        level: 0, // 0..4
+        lives: 3,
+        score: 0,
+        answered: false,
+        selectedOption: null,
+        correctCount: 0
+      },
+      selectedDihybridCell: null
+    };
+
+    // =========================================================================
+    // DATA KUIS SINGKAT PER MATERI (2-3 soal)
+    // =========================================================================
+    const miniQuizzes = {
+      m1: [
+        {
+          q: "Bagian sel yang membawa informasi genetik berbentuk benang halus di dalam inti sel disebut...",
+          options: ["Sitoplasma", "Kromosom", "Dinding sel", "Vakuola"],
+          answer: 1,
+          exp: "Kromosom berada di dalam nukleus (inti sel) dan tersusun atas DNA yang membawa gen."
+        },
+        {
+          q: "Jika gen 'B' (bulat) dominan terhadap 'b' (kisut), maka fenotipe dari tanaman bergenotipe Bb adalah...",
+          options: ["Biji kisut", "Biji bulat", "Biji setengah bulat", "Biji hijau"],
+          answer: 1,
+          exp: "Karena B dominan penuh atas b, keberadaan satu alel B saja sudah membuat sifat bulat muncul."
+        },
+        {
+          q: "Sifat fisik yang tampak dan dapat diamati langsung dari luar (seperti biji bulat atau warna bunga ungu) disebut...",
+          options: ["Genotipe", "Fenotipe", "Alel", "Gamet"],
+          answer: 1,
+          exp: "Fenotipe adalah sifat yang tampak, sedangkan genotipe adalah susunan gennya (seperti BB, Bb, bb)."
+        }
+      ],
+      m2: [
+        {
+          q: "Hukum Mendel I (Hukum Segregasi) menyatakan bahwa saat pembentukan gamet...",
+          options: [
+            "Pasangan alel akan bergabung selamanya",
+            "Pasangan alel akan memisah secara bebas ke masing-masing gamet",
+            "Gen akan berubah menjadi warna lain",
+            "Hanya sifat resesif yang diturunkan"
+          ],
+          answer: 1,
+          exp: "Segregasi berarti pemisahan: pasangan alel (misal Aa) berpisah sehingga tiap gamet membawa satu alel (A atau a)."
+        },
+        {
+          q: "Pada persilangan monohibrid Aa × Aa dengan dominansi penuh, rasio genotipe keturunannya adalah...",
+          options: ["3 : 1", "1 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1"],
+          answer: 2,
+          exp: "Hasil tabel Punnett Aa × Aa adalah 1 AA : 2 Aa : 1 aa, sehingga rasio genotipenya 1 : 2 : 1."
+        },
+        {
+          q: "Persilangan dua individu yang hanya memperhatikan satu sifat beda disebut persilangan...",
+          options: ["Dihibrid", "Monohibrid", "Trihibrid", "Hibrida bebas"],
+          answer: 1,
+          exp: "Mono artinya satu. Jadi monohibrid adalah persilangan dengan satu sifat beda."
+        }
+      ],
+      m3: [
+        {
+          q: "Macam gamet yang dapat dibentuk oleh individu bergenotipe AaBb adalah...",
+          options: ["AA, BB, aa, bb", "AB, Ab, aB, ab", "Aa, Bb", "A, a, B, b"],
+          answer: 1,
+          exp: "Alel A/a dan B/b berpasangan secara bebas menghasilkan 4 kombinasi gamet: AB, Ab, aB, dan ab."
+        },
+        {
+          q: "Rasio fenotipe klasik pada persilangan dihibrid AaBb × AaBb dengan dominansi penuh adalah...",
+          options: ["3 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1", "12 : 3 : 1"],
+          answer: 2,
+          exp: "Dari 16 kotak Punnett dihibrid: 9 Kuning Bulat, 3 Kuning Kisut, 3 Hijau Bulat, dan 1 Hijau Kisut."
+        }
+      ],
+      m4: [
+        {
+          q: "Persilangan antara padi berproduksi tinggi dengan padi tahan hama untuk mendapatkan bibit unggul termasuk penerapan di bidang...",
+          options: ["Pemuliaan tanaman", "Pemuliaan hewan", "Rekayasa mesin", "Perikanan laut"],
+          answer: 0,
+          exp: "Pemuliaan tanaman bertujuan menghasilkan varietas tanaman unggul melalui persilangan selektif."
+        },
+        {
+          q: "Contoh variasi karakteristik makhluk hidup pada manusia akibat pewarisan sifat adalah...",
+          options: ["Warna mata dan bentuk rambut", "Jenis baju yang dipakai", "Bahasa daerah", "Hobi bermain musik"],
+          answer: 0,
+          exp: "Warna mata, bentuk rambut, dan golongan darah diwariskan oleh orang tua melalui gen."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // DATA KUIS PEMAHAMAN AKHIR (5 Soal Evaluasi Gabungan)
+    // =========================================================================
+    const finalQuizQuestions = [
+      {
+        tag: "Materi 1 • Konsep Dasar",
+        q: "Manakah yang merupakan contoh pasangan genotipe heterozigot?",
+        options: ["BB", "bb", "Bb", "AA dan aa"],
+        answer: 2,
+        exp: "Heterozigot berarti pasangan alelnya berbeda (satu dominan dan satu resesif), yaitu Bb."
+      },
+      {
+        tag: "Materi 2 • Hukum Mendel I",
+        q: "Jika tanaman tinggi (Tt) disilangkan sesamanya (Tt × Tt), berapa persen kemungkinan keturunan berbatang pendek (tt)?",
+        options: ["25%", "50%", "75%", "100%"],
+        answer: 0,
+        exp: "Dari 4 kemungkinan (TT, Tt, Tt, tt), hanya 1 yang tt, yaitu 1/4 = 25%."
+      },
+      {
+        tag: "Materi 3 • Hukum Mendel II",
+        q: "Pada persilangan AaBb × AaBb, dari 16 keturunan yang terbentuk, berapa bagian yang memiliki fenotipe ganda resesif (hijau kisut / aabb)?",
+        options: ["9 bagian", "3 bagian", "1 bagian", "4 bagian"],
+        answer: 2,
+        exp: "Pada rasio 9:3:3:1, fenotipe ganda resesif (aabb) hanya berjumlah 1 dari 16 kemungkinan."
+      },
+      {
+        tag: "Materi 3 • Pembentukan Gamet",
+        q: "Proses pengelompokan alel dari gen yang berbeda secara independen saat pembentukan gamet disebut...",
+        options: ["Hukum Segregasi", "Hukum Asortasi Bebas", "Dominansi Penuh", "Resesivitas"],
+        answer: 1,
+        exp: "Hukum Mendel II disebut juga Hukum Asortasi Bebas (Independent Assortment)."
+      },
+      {
+        tag: "Materi 4 • Penerapan",
+        q: "Tujuan utama pemuliaan hewan seperti menyilangkan sapi perah lokal dengan sapi Friesian Holstein adalah...",
+        options: [
+          "Membuat warna kulit sapi menjadi hijau",
+          "Memperoleh keturunan sapi dengan produksi susu lebih tinggi dan tahan penyakit",
+          "Menghilangkan seluruh gen sapi lokal",
+          "Menjadikan sapi tidak membutuhkan makanan"
+        ],
+        answer: 1,
+        exp: "Pemuliaan hewan memadukan sifat-sifat unggul dari kedua induk agar menghasilkan keturunan berkualitas."
+      }
+    ];
+
+    // =========================================================================
+    // DATA GAME MENDEL QUEST (5 LEVEL)
+    // =========================================================================
+    const gameLevels = [
+      {
+        level: 1,
+        title: "Level 1: Dasar Genetika",
+        badge: "Laboratorium Sel",
+        story: "Ilmuwan muda menemukan tanaman ercis dengan genotipe <b>Mm</b> (M = bunga ungu dominan, m = bunga putih resesif).",
+        q: "Manakah pernyataan yang TEPAT mengenai tanaman ercis bergenotipe Mm tersebut?",
+        options: [
+          "Genotipe heterozigot, fenotipe bunga ungu",
+          "Genotipe homozigot dominan, fenotipe bunga ungu",
+          "Genotipe heterozigot, fenotipe bunga putih",
+          "Genotipe homozigot resesif, fenotipe bunga putih"
+        ],
+        answer: 0,
+        exp: "Mm adalah heterozigot (dua alel berbeda). Karena M dominan, fenotipenya adalah bunga ungu."
+      },
+      {
+        level: 2,
+        title: "Level 2: Pemisahan Gamet",
+        badge: "Gerbang Meiosis",
+        story: "Sebuah tanaman induk memiliki genotipe <b>AaBb</b> dan sedang mengalami pembentukan gamet.",
+        q: "Kombinasi gamet manakah yang BUKAN berasal dari induk AaBb?",
+        options: ["AB", "Ab", "Aa", "ab"],
+        answer: 2,
+        exp: "Gamet hanya membawa 1 alel dari setiap gen. 'Aa' membawa dua alel dari gen yang sama sehingga salah."
+      },
+      {
+        level: 3,
+        title: "Level 3: Misi Monohibrid",
+        badge: "Kebun Ercis Mendel",
+        story: "Dua tanaman ercis berbiji bulat heterozigot (<b>Bb × Bb</b>) disilangkan dan menghasilkan <b>100</b> tanaman keturunan.",
+        q: "Secara teoritis, berapakah jumlah tanaman yang memiliki fenotipe berbiji <b>bulat</b>?",
+        options: ["25 tanaman", "50 tanaman", "75 tanaman", "100 tanaman"],
+        answer: 2,
+        exp: "Rasio fenotipe monohibrid Bb × Bb adalah 3 bulat : 1 kisut. Jadi 3/4 × 100 = 75 tanaman bulat."
+      },
+      {
+        level: 4,
+        title: "Level 4: Misi Dihibrid",
+        badge: "Menara Punnett 4×4",
+        story: "Hasil persilangan dihibrid <b>KkBb × KkBb</b> (K=kuning, k=hijau, B=bulat, b=kisut) mengikuti rasio 9:3:3:1.",
+        q: "Dari <b>160</b> biji yang dihasilkan, perkiraan jumlah biji <b>kuning kisut</b> (K_bb) adalah...",
+        options: ["90 biji", "30 biji", "10 biji", "60 biji"],
+        answer: 1,
+        exp: "Kuning kisut menempati porsi 3/16. Maka 3/16 × 160 = 30 biji."
+      },
+      {
+        level: 5,
+        title: "Level 5: Boss Challenge!",
+        badge: "Penerapan Hukum Mendel",
+        story: "Seorang petani ingin mendapatkan varietas <b>jagung manis dan tahan kekeringan</b> dengan memanfaatkan prinsip Mendel.",
+        q: "Langkah ilmiah terbaik yang dapat dilakukan petani berdasarkan pewarisan sifat adalah...",
+        options: [
+          "Menyiram jagung dengan pewarna kuning setiap hari",
+          "Menyilangkan jagung manis dengan jagung tahan kekeringan lalu menyeleksi keturunan yang memiliki kedua sifat unggul",
+          "Menanam satu jenis jagung di tempat gelap",
+          "Memotong daun jagung sejak kecil"
+        ],
+        answer: 1,
+        exp: "Persilangan selektif (pemuliaan tanaman) menggabungkan dua sifat unggul berbeda ke dalam satu keturunan unggul."
+      }
+    ];
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function isGameUnlocked() {
+      const c = state.completed;
+      return c.m1 && c.m2 && c.m3 && c.m4 && c.quizAkhir;
+    }
+
+    function updateProgressBar() {
+      const c = state.completed;
+      const done = [c.m1, c.m2, c.m3, c.m4, c.quizAkhir].filter(Boolean).length;
+      const pct = Math.round((done / 5) * 100);
+      document.getElementById('global-progress-bar').style.width = pct + '%';
+      document.getElementById('global-progress-text').textContent = pct + '%';
+    }
+
+    function goToView(view) {
+      if ((view === 'prep' || view === 'game') && !isGameUnlocked()) {
+        showToast('Selesaikan dulu 4 materi dan Kuis Pemahaman untuk membuka game!');
+        return;
+      }
+      state.currentView = view;
+      if (view === 'game') {
+        state.game = { level: 0, lives: 3, score: 0, answered: false, selectedOption: null, correctCount: 0 };
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function answerMiniQuiz(moduleId, qIdx, optIdx) {
+      state.miniQuizAnswers[`${moduleId}_${qIdx}`] = optIdx;
+      const qs = miniQuizzes[moduleId];
+      const allAnswered = qs.every((_, i) => state.miniQuizAnswers[`${moduleId}_${i}`] !== undefined);
+      if (allAnswered && !state.completed[moduleId]) {
+        state.completed[moduleId] = true;
+        updateProgressBar();
+        showToast('Hebat! Materi ini sudah selesai kamu pelajari!');
+      }
+      render();
+    }
+
+    function markMaterialDoneAndNext(moduleId, nextView) {
+      state.completed[moduleId] = true;
+      updateProgressBar();
+      goToView(nextView);
+    }
+
+    // =========================================================================
+    // COMPONENT: MINI QUIZ
+    // =========================================================================
+    function renderMiniQuiz(moduleId) {
+      const qs = miniQuizzes[moduleId];
+      const doneCount = qs.filter((_, i) => state.miniQuizAnswers[`${moduleId}_${i}`] !== undefined).length;
+      return `
+        <div class="mt-8 bg-gradient-to-br from-blue-50 to-emerald-50 rounded-3xl p-5 sm:p-6 border-2 border-blue-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-display text-xl font-bold text-blue-800 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-yellow-400 text-slate-900 flex items-center justify-center text-sm font-bold">?</span>
+              Kuis Singkat Pemahaman
+            </h3>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-white text-blue-700 border border-blue-200">
+              Dijawab: ${doneCount} / ${qs.length}
+            </span>
+          </div>
+          <div class="space-y-4">
+            ${qs.map((item, qIdx) => {
+              const selected = state.miniQuizAnswers[`${moduleId}_${qIdx}`];
+              const isAnswered = selected !== undefined;
+              const isCorrect = selected === item.answer;
+              return `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                  <p class="font-bold text-slate-800 mb-3 text-sm sm:text-base">${qIdx + 1}. ${item.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${item.options.map((opt, oIdx) => {
+                      let cls = "bg-slate-50 hover:bg-blue-50 border-slate-200 text-slate-700";
+                      if (isAnswered) {
+                        if (oIdx === item.answer) cls = "bg-emerald-100 border-emerald-500 text-emerald-900 font-bold";
+                        else if (oIdx === selected) cls = "bg-rose-100 border-rose-400 text-rose-800";
+                        else cls = "bg-slate-50 border-slate-200 text-slate-400 opacity-75";
+                      }
+                      return `
+                        <button onclick="answerMiniQuiz('${moduleId}', ${qIdx}, ${oIdx})"
+                          class="text-left px-3.5 py-2.5 rounded-xl border-2 text-sm transition ${cls}">
+                          ${String.fromCharCode(65 + oIdx)}. ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${isAnswered ? `
+                    <div class="mt-3 text-xs sm:text-sm p-2.5 rounded-xl ${isCorrect ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                      <strong>${isCorrect ? '✅ Benar!' : '💡 Kurang tepat.'}</strong> ${item.exp}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 1: HALAMAN PEMBUKA (HOME)
+    // =========================================================================
+    function renderHome() {
+      const unlocked = isGameUnlocked();
+      return `
+        <section class="fade-in text-center max-w-4xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-100 border border-yellow-300 text-amber-800 text-xs sm:text-sm font-extrabold mb-4">
+            <span>IPA Kelas IX SMP/MTs • Pewarisan Sifat</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold leading-tight bg-gradient-to-r from-emerald-700 via-blue-700 to-emerald-600 bg-clip-text text-transparent">
+            SELAMAT DATANG DI MENDEL QUEST:<br class="hidden sm:block"> PETUALANGAN PEWARISAN SIFAT
+          </h1>
+          <p class="mt-4 text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Sebelum memulai petualangan genetika, pelajari terlebih dahulu materi berikut agar kamu dapat menyelesaikan setiap tantangan dengan mudah!
+          </p>
+
+          <!-- Hero SVG Illustration: DNA + Tanaman Kacang Ercis -->
+          <div class="my-6 flex justify-center">
+            <div class="relative bg-white/80 rounded-3xl p-4 sm:p-6 shadow-xl border-2 border-emerald-100 animate-float">
+              <svg class="w-64 sm:w-80 h-44 sm:h-52" viewBox="0 0 320 200" fill="none">
+                <!-- Background Circle -->
+                <circle cx="160" cy="100" r="82" fill="#dcfce7" opacity="0.7"/>
+                <circle cx="215" cy="80" r="46" fill="#dbeafe" opacity="0.8"/>
+                <!-- Tanah -->
+                <path d="M40 165 Q160 148 280 165 L280 180 Q160 190 40 180 Z" fill="#86efac"/>
+                <!-- Tanaman Kacang Ercis -->
+                <path d="M105 162 C105 120 118 90 112 52" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+                <!-- Daun -->
+                <ellipse cx="90" cy="118" rx="22" ry="10" transform="rotate(-25 90 118)" fill="#22c55e"/>
+                <ellipse cx="132" cy="102" rx="22" ry="10" transform="rotate(20 132 102)" fill="#16a34a"/>
+                <ellipse cx="95" cy="78" rx="18" ry="9" transform="rotate(-20 95 78)" fill="#4ade80"/>
+                <!-- Polong & Biji Ercis -->
+                <path d="M118 130 Q145 128 158 148 Q134 156 118 130 Z" fill="#15803d"/>
+                <circle cx="130" cy="138" r="6" fill="#facc15"/>
+                <circle cx="143" cy="142" r="6" fill="#fde047"/>
+                <!-- Heliks DNA di sisi kanan -->
+                <g transform="translate(185, 25)">
+                  <path d="M15 10 C60 35, 10 65, 55 95 C10 120, 60 145, 15 165" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M55 10 C10 35, 60 65, 15 95 C60 120, 10 145, 55 165" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="25" y1="25" x2="45" y2="25" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="20" y1="50" x2="50" y2="50" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="22" y1="80" x2="48" y2="80" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="20" y1="110" x2="50" y2="110" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="25" y1="140" x2="45" y2="140" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+                </g>
+                <!-- Bintang Petualangan -->
+                <path d="M72 45 L76 55 L87 56 L79 63 L81 74 L72 68 L63 74 L65 63 L57 56 L68 55 Z" fill="#facc15" stroke="#eab308" stroke-width="1.5"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3 Tombol Menu Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mt-6">
+            <button onclick="goToView('menu')" class="btn-game p-5 rounded-3xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg hover:shadow-emerald-200 flex flex-col items-center gap-2">
+              <span class="text-3xl">📚</span>
+              <span class="font-display font-bold text-lg">MULAI BELAJAR</span>
+              <span class="text-xs text-emerald-100">Pelajari 4 Materi & Kuis</span>
+            </button>
+
+            <button onclick="goToView('prep')" class="btn-game p-5 rounded-3xl shadow-lg flex flex-col items-center gap-2 border-2 ${unlocked ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-900 border-yellow-300 hover:shadow-yellow-200' : 'bg-slate-200 text-slate-500 border-slate-300 cursor-not-allowed'}">
+              <span class="text-3xl">${unlocked ? '🎮' : '🔒'}</span>
+              <span class="font-display font-bold text-lg">MULAI GAME</span>
+              <span class="text-xs font-bold">${unlocked ? 'Terbuka! Ayo Bermain' : 'Terkunci: Selesaikan Materi'}</span>
+            </button>
+
+            <button onclick="openGuideModal()" class="btn-game p-5 rounded-3xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-blue-200 flex flex-col items-center gap-2">
+              <span class="text-3xl">🧭</span>
+              <span class="font-display font-bold text-lg">PETUNJUK</span>
+              <span class="text-xs text-blue-100">Cara Menggunakan Aplikasi</span>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 2: MENU MATERI PEMBELAJARAN
+    // =========================================================================
+    function renderMenu() {
+      const items = [
+        { id: 'm1', view: 'm1', num: 'Materi 1', title: 'Konsep Dasar Genetika', desc: 'DNA, kromosom, gen, alel, genotipe, fenotipe, dominan & resesif.', color: 'emerald' },
+        { id: 'm2', view: 'm2', num: 'Materi 2', title: 'Hukum Mendel I (Segregasi)', desc: 'Pemisahan alel, monohibrid Aa × Aa, dan tabel Punnett 2×2.', color: 'blue' },
+        { id: 'm3', view: 'm3', num: 'Materi 3', title: 'Hukum Mendel II (Asortasi Bebas)', desc: 'Persilangan dihibrid AaBb × AaBb, Punnett 4×4, rasio 9:3:3:1.', color: 'emerald' },
+        { id: 'm4', view: 'm4', num: 'Materi 4', title: 'Penerapan Hukum Mendel', desc: 'Pemuliaan tanaman, hewan, dan variasi makhluk hidup.', color: 'blue' },
+      ];
+      const allMatDone = state.completed.m1 && state.completed.m2 && state.completed.m3 && state.completed.m4;
+      const unlocked = isGameUnlocked();
+
+      return `
+        <section class="fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-800">Menu Materi Pembelajaran</h2>
+              <p class="text-slate-600 text-sm sm:text-base">Pilih materi secara berurutan agar mudah memahami petualangan Mendel Quest.</p>
+            </div>
+            <button onclick="goToView('home')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50">
+              ← Kembali
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${items.map(it => {
+              const done = state.completed[it.id];
+              return `
+                <button onclick="goToView('${it.view}')" class="text-left p-5 rounded-3xl bg-white shadow-md border-2 transition hover:-translate-y-1 hover:shadow-lg ${done ? 'border-emerald-400' : 'border-slate-100'}">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold ${it.color === 'emerald' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${it.num}</span>
+                    <span class="text-xs font-extrabold ${done ? 'text-emerald-600' : 'text-slate-400'}">
+                      ${done ? '✅ Selesai' : '⏳ Belum Selesai'}
+                    </span>
+                  </div>
+                  <h3 class="font-display text-xl font-bold text-slate-800">${it.title}</h3>
+                  <p class="text-sm text-slate-600 mt-1">${it.desc}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Kartu Kuis Pemahaman Akhir -->
+          <div class="mt-5 p-6 rounded-3xl bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-300 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-yellow-400 text-slate-900 text-xs font-extrabold">Evaluasi Akhir</span>
+                <span class="text-xs font-extrabold ${state.completed.quizAkhir ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${state.completed.quizAkhir ? '✅ Selesai' : (allMatDone ? '✨ Siap Dikerjakan' : '📌 Kerjakan setelah Materi 1–4')}
+                </span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-slate-800 mt-2">Kuis Pemahaman Materi (5 Soal)</h3>
+              <p class="text-sm text-slate-600">Selesaikan kuis ini untuk membuka kunci tombol <b>MULAI GAME</b>.</p>
+            </div>
+            <button onclick="goToView('quiz')" class="btn-game px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold shadow shrink-0">
+              Mulai Kuis →
+            </button>
+          </div>
+
+          ${unlocked ? `
+            <div class="mt-5 text-center">
+              <button onclick="goToView('prep')" class="btn-game px-8 py-4 rounded-3xl bg-gradient-to-r from-emerald-500 to-blue-600 text-white font-display text-xl font-bold shadow-xl">
+                🎮 Semua Materi Selesai! MULAI GAME →
+              </button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 3: MATERI 1 - KONSEP DASAR GENETIKA
+    // =========================================================================
+    function renderM1() {
+      return `
+        <article class="fade-in bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Materi 1 dari 4</span>
+            <button onclick="goToView('menu')" class="text-xs font-bold text-blue-600 hover:underline">← Daftar Materi</button>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-700 mb-4">Konsep Dasar Genetika</h2>
+
+          <!-- Ilustrasi SVG: Sel -> Nukleus -> Kromosom -> DNA -> Gen -->
+          <div class="bg-blue-50 rounded-2xl p-4 border border-blue-200 mb-6 flex justify-center overflow-x-auto">
+            <svg class="w-full max-w-2xl h-32" viewBox="0 0 600 120" fill="none">
+              <!-- Sel -->
+              <circle cx="65" cy="60" r="45" fill="#bbf7d0" stroke="#16a34a" stroke-width="3"/>
+              <circle cx="65" cy="60" r="20" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+              <text x="65" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Sel & Nukleus</text>
+              <path d="M120 60 L155 60" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+              <!-- Kromosom -->
+              <g transform="translate(170, 20)">
+                <path d="M20 10 C35 30, 35 50, 20 70" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+                <path d="M50 10 C35 30, 35 50, 50 70" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="35" cy="40" r="6" fill="#facc15"/>
+              </g>
+              <text x="205" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Kromosom</text>
+              <path d="M250 60 L285 60" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+              <!-- DNA -->
+              <g transform="translate(295, 25)">
+                <path d="M0 15 Q25 0, 50 35 T100 35" stroke="#16a34a" stroke-width="4"/>
+                <path d="M0 55 Q25 70, 50 35 T100 35" stroke="#2563eb" stroke-width="4"/>
+                <line x1="20" y1="22" x2="20" y2="50" stroke="#eab308" stroke-width="3"/>
+                <line x1="80" y1="22" x2="80" y2="50" stroke="#eab308" stroke-width="3"/>
+              </g>
+              <text x="345" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">DNA</text>
+              <path d="M410 60 L445 60" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+              <!-- Gen / Alel -->
+              <rect x="460" y="34" width="110" height="44" rx="12" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+              <text x="515" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#854d0e">Gen B / b</text>
+              <text x="515" y="69" text-anchor="middle" font-size="10" fill="#713f12">(Bulat / Kisut)</text>
+              <text x="515" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Gen & Alel</text>
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base">
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <h3 class="font-display font-bold text-emerald-800">1. Genetika, DNA & Kromosom</h3>
+              <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-700">
+                <li><b>Genetika</b> adalah ilmu yang mempelajari pewarisan sifat dari induk kepada keturunannya.</li>
+                <li><b>Kromosom</b> adalah struktur pembawa sifat di dalam inti sel (nukleus).</li>
+                <li><b>DNA</b> adalah materi genetik penyusun kromosom yang menyimpan kode sifat makhluk hidup.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+              <h3 class="font-display font-bold text-blue-800">2. Gen, Alel, Genotipe & Fenotipe</h3>
+              <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-700">
+                <li><b>Gen</b> adalah segmen DNA penentu sifat. <b>Alel</b> adalah variasi bentuk dari suatu gen (misal B dan b).</li>
+                <li><b>Genotipe</b> adalah susunan gen (contoh: <b>BB, Bb, bb</b>).</li>
+                <li><b>Fenotipe</b> adalah sifat yang tampak (contoh: <b>biji bulat</b> atau <b>biji kisut</b>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Dominan vs Resesif dengan kacang ercis -->
+          <div class="mt-4 p-4 rounded-2xl bg-yellow-50 border border-yellow-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm sm:text-base text-slate-700">
+              <h3 class="font-display font-bold text-amber-800 mb-1">3. Sifat Dominan & Resesif (Contoh Kacang Ercis)</h3>
+              <p><b>Dominan (B)</b> adalah sifat yang menutupi sifat lain. <b>Resesif (b)</b> adalah sifat yang tertutup oleh sifat dominan dan hanya muncul jika berpasangan sesamanya (<b>bb</b>).</p>
+            </div>
+            <div class="flex gap-3 shrink-0">
+              <div class="text-center bg-white p-2.5 rounded-xl border border-emerald-200 shadow-sm">
+                <div class="w-10 h-10 rounded-full bg-yellow-400 border-2 border-amber-500 mx-auto"></div>
+                <div class="text-xs font-bold mt-1">Bulat (BB / Bb)</div>
+              </div>
+              <div class="text-center bg-white p-2.5 rounded-xl border border-emerald-200 shadow-sm">
+                <div class="w-10 h-10 rounded-full bg-emerald-400 border-2 border-dashed border-emerald-700 mx-auto"></div>
+                <div class="text-xs font-bold mt-1">Kisut (bb)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contoh Permasalahan -->
+          <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm sm:text-base">
+            <h4 class="font-display font-bold text-slate-800">Contoh Permasalahan:</h4>
+            <p class="text-slate-700 mt-1">Jika gen <b>M</b> (merah) dominan terhadap <b>m</b> (putih), bagaimana fenotipe tanaman bergenotipe <b>MM, Mm, dan mm</b>?</p>
+            <p class="text-emerald-700 font-bold mt-1">Penyelesaian: MM = merah (homozigot dominan), Mm = merah (heterozigot), mm = putih (homozigot resesif).</p>
+          </div>
+
+          <!-- Ringkasan -->
+          <div class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-blue-600 text-white text-sm sm:text-base">
+            <strong>Ringkasan:</strong> DNA menyusun kromosom dan membawa gen. Variasi gen disebut alel. Genotipe adalah kode gen, sedangkan fenotipe adalah sifat yang tampak. Sifat dominan mengalahkan sifat resesif.
+          </div>
+
+          ${renderMiniQuiz('m1')}
+
+          <!-- Navigasi -->
+          <div class="mt-8 flex justify-between gap-3">
+            <button onclick="goToView('menu')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+              ← SEBELUMNYA
+            </button>
+            <button onclick="markMaterialDoneAndNext('m1', 'm2')" class="btn-game px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-display font-bold text-white shadow">
+              SELANJUTNYA →
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 4: MATERI 2 - HUKUM MENDEL I (SEGREGASI)
+    // =========================================================================
+    function renderM2() {
+      return `
+        <article class="fade-in bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-blue-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold">Materi 2 dari 4</span>
+            <button onclick="goToView('menu')" class="text-xs font-bold text-blue-600 hover:underline">← Daftar Materi</button>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-blue-700 mb-4">Hukum Mendel I (Hukum Segregasi)</h2>
+
+          <p class="text-slate-700 text-sm sm:text-base mb-4 leading-relaxed">
+            <b>Hukum Mendel I</b> disebut juga <b>Hukum Segregasi (Pemisahan Bebas)</b>. Hukum ini menyatakan bahwa saat pembentukan sel kelamin (gamet), <b>pasangan alel akan memisah secara bebas</b> sehingga setiap gamet hanya menerima satu alel. Persilangan dengan <b>satu sifat beda</b> disebut <b>persilangan monohibrid</b>.
+          </p>
+
+          <!-- Animasi Pemisahan Alel -->
+          <div class="bg-blue-50 rounded-2xl p-4 border border-blue-200 mb-6 text-center">
+            <div class="text-xs font-extrabold text-blue-700 mb-2 uppercase tracking-wide">Animasi Pemisahan Alel saat Pembentukan Gamet</div>
+            <svg class="w-64 h-36 mx-auto" viewBox="0 0 240 130">
+              <circle cx="120" cy="34" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+              <text x="120" y="39" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e3a8a">Aa</text>
+              <!-- Alel Memisah -->
+              <g class="anim-split-left">
+                <circle cx="96" cy="82" r="18" fill="#86efac" stroke="#16a34a" stroke-width="2.5"/>
+                <text x="96" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#14532d">A</text>
+              </g>
+              <g class="anim-split-right">
+                <circle cx="144" cy="82" r="18" fill="#fde047" stroke="#eab308" stroke-width="2.5"/>
+                <text x="144" y="88" text-anchor="middle" font-size="15" font-weight="bold" fill="#713f12">a</text>
+              </g>
+            </svg>
+            <div class="text-xs text-slate-600">Induk heterozigot <b>Aa</b> menghasilkan 2 macam gamet: <b>A</b> dan <b>a</b>.</div>
+          </div>
+
+          <!-- Tabel Punnett Monohibrid 2x2 -->
+          <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-200 mb-5">
+            <h3 class="font-display font-bold text-lg text-emerald-800 mb-3 text-center">Tabel Punnett Monohibrid: Aa × Aa</h3>
+            <div class="max-w-sm mx-auto grid grid-cols-3 gap-2 text-center font-bold">
+              <div class="p-3 rounded-xl bg-slate-200 text-slate-600 text-xs flex items-center justify-center">Gamet</div>
+              <div class="p-3 rounded-xl bg-emerald-600 text-white">A</div>
+              <div class="p-3 rounded-xl bg-emerald-600 text-white">a</div>
+
+              <div class="p-3 rounded-xl bg-blue-600 text-white flex items-center justify-center">A</div>
+              <div class="punnett-cell transition p-3 rounded-xl bg-white border-2 border-emerald-400">
+                <div class="text-lg text-emerald-700">AA</div>
+                <div class="text-[11px] font-semibold text-slate-500">Dominan</div>
+              </div>
+              <div class="punnett-cell transition p-3 rounded-xl bg-white border-2 border-emerald-400">
+                <div class="text-lg text-emerald-700">Aa</div>
+                <div class="text-[11px] font-semibold text-slate-500">Dominan</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-blue-600 text-white flex items-center justify-center">a</div>
+              <div class="punnett-cell transition p-3 rounded-xl bg-white border-2 border-emerald-400">
+                <div class="text-lg text-emerald-700">Aa</div>
+                <div class="text-[11px] font-semibold text-slate-500">Dominan</div>
+              </div>
+              <div class="punnett-cell transition p-3 rounded-xl bg-yellow-100 border-2 border-yellow-400">
+                <div class="text-lg text-amber-800">aa</div>
+                <div class="text-[11px] font-semibold text-amber-700">Resesif</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-sm">
+              <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+                <span class="font-bold text-slate-600">Rasio Genotipe</span>
+                <div class="font-display text-lg font-bold text-blue-700 mt-0.5">1 AA : 2 Aa : 1 aa (1 : 2 : 1)</div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-emerald-200 text-center">
+                <span class="font-bold text-slate-600">Rasio Fenotipe (Dominansi Penuh)</span>
+                <div class="font-display text-lg font-bold text-emerald-700 mt-0.5">3 Dominan : 1 Resesif (3 : 1)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-sm sm:text-base">
+            <strong>Ringkasan:</strong> Hukum Mendel I menyatakan alel berpisah saat pembentukan gamet. Persilangan monohibrid heterozigot (Aa × Aa) menghasilkan rasio genotipe <b>1:2:1</b> dan fenotipe <b>3:1</b>.
+          </div>
+
+          ${renderMiniQuiz('m2')}
+
+          <div class="mt-8 flex justify-between gap-3">
+            <button onclick="goToView('m1')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+              ← SEBELUMNYA
+            </button>
+            <button onclick="markMaterialDoneAndNext('m2', 'm3')" class="btn-game px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-display font-bold text-white shadow">
+              SELANJUTNYA →
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 5: MATERI 3 - HUKUM MENDEL II (ASORTASI BEBAS)
+    // =========================================================================
+    function selectDihybridCell(gamet1, gamet2, geno, feno) {
+      state.selectedDihybridCell = { gamet1, gamet2, geno, feno };
+      const box = document.getElementById('dihybrid-info');
+      if (box) {
+        box.innerHTML = `Kombinasi gamet <b>${gamet1}</b> + <b>${gamet2}</b> → Genotipe: <b class="text-blue-700">${geno}</b> → Fenotipe: <b class="text-emerald-700">${feno}</b>`;
+      }
+    }
+
+    function renderM3() {
+      const gametes = ['AB', 'Ab', 'aB', 'ab'];
+      // Helper gabung genotipe terurut
+      const combineGeno = (g1, g2) => {
+        const a = [g1[0], g2[0]].sort().join('');
+        const b = [g1[1], g2[1]].sort().join('');
+        return a + b;
+      };
+      const getPheno = (geno) => {
+        const isKuning = geno.includes('A');
+        const isBulat = geno.includes('B');
+        if (isKuning && isBulat) return { label: 'Kuning Bulat', cls: 'bg-yellow-100 border-yellow-400 text-amber-900' };
+        if (isKuning && !isBulat) return { label: 'Kuning Kisut', cls: 'bg-orange-100 border-orange-300 text-orange-900' };
+        if (!isKuning && isBulat) return { label: 'Hijau Bulat', cls: 'bg-emerald-100 border-emerald-400 text-emerald-900' };
+        return { label: 'Hijau Kisut', cls: 'bg-blue-100 border-blue-400 text-blue-900' };
+      };
+
+      return `
+        <article class="fade-in bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-emerald-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Materi 3 dari 4</span>
+            <button onclick="goToView('menu')" class="text-xs font-bold text-blue-600 hover:underline">← Daftar Materi</button>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-emerald-700 mb-4">Hukum Mendel II (Hukum Asortasi Bebas)</h2>
+
+          <p class="text-slate-700 text-sm sm:text-base mb-4 leading-relaxed">
+            <b>Hukum Mendel II (Asortasi Bebas)</b> menyatakan bahwa alel dari gen yang berbeda akan <b>mengelompok secara bebas (independen)</b> saat pembentukan gamet. Persilangan yang memperhatikan <b>dua sifat beda</b> disebut <b>persilangan dihibrid</b> (contoh: <b>AaBb × AaBb</b>, dengan A = kuning, a = hijau, B = bulat, b = kisut).
+          </p>
+
+          <!-- Gamet Info -->
+          <div class="bg-blue-50 rounded-2xl p-4 border border-blue-200 mb-5 text-center">
+            <div class="text-xs font-extrabold text-blue-700 mb-2">Kombinasi Gamet dari Induk AaBb:</div>
+            <div class="flex justify-center gap-2 sm:gap-4 flex-wrap">
+              ${gametes.map(g => `<span class="px-4 py-1.5 rounded-xl bg-white border-2 border-blue-400 font-display font-bold text-blue-800 shadow-sm">${g}</span>`).join('')}
+            </div>
+          </div>
+
+          <!-- Tabel Punnett 4x4 Interaktif -->
+          <div class="mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-display text-lg font-bold text-slate-800">Tabel Punnett Dihibrid 4 × 4 (Klik sel untuk detail!)</h3>
+            </div>
+            <div id="dihybrid-info" class="mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-center text-slate-700">
+              👆 Klik salah satu kotak di bawah untuk melihat kombinasi gamet dan fenotipenya.
+            </div>
+            <div class="overflow-x-auto pb-2">
+              <table class="w-full min-w-[420px] border-separate border-spacing-1 text-center text-xs sm:text-sm">
+                <thead>
+                  <tr>
+                    <th class="p-2 rounded-lg bg-slate-200 text-slate-600">×</th>
+                    ${gametes.map(g => `<th class="p-2 rounded-lg bg-emerald-600 text-white font-display">${g}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${gametes.map(g1 => `
+                    <tr>
+                      <th class="p-2 rounded-lg bg-blue-600 text-white font-display">${g1}</th>
+                      ${gametes.map(g2 => {
+                        const geno = combineGeno(g1, g2);
+                        const ph = getPheno(geno);
+                        return `
+                          <td>
+                            <button onclick="selectDihybridCell('${g1}', '${g2}', '${geno}', '${ph.label}')"
+                              class="punnett-cell w-full p-2 rounded-lg border font-bold transition ${ph.cls}">
+                              <div>${geno}</div>
+                              <div class="text-[10px] font-semibold opacity-85 hidden sm:block">${ph.label}</div>
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rasio 9:3:3:1 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-center text-xs sm:text-sm font-bold">
+            <div class="p-3 rounded-2xl bg-yellow-100 border border-yellow-300 text-amber-900">
+              <div class="font-display text-2xl">9</div>Kuning Bulat (A_B_)
+            </div>
+            <div class="p-3 rounded-2xl bg-orange-100 border border-orange-300 text-orange-900">
+              <div class="font-display text-2xl">3</div>Kuning Kisut (A_bb)
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900">
+              <div class="font-display text-2xl">3</div>Hijau Bulat (aaB_)
+            </div>
+            <div class="p-3 rounded-2xl bg-blue-100 border border-blue-300 text-blue-900">
+              <div class="font-display text-2xl">1</div>Hijau Kisut (aabb)
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-blue-600 text-white text-sm sm:text-base">
+            <strong>Ringkasan:</strong> Hukum Mendel II berlaku pada persilangan dihibrid. Induk AaBb menghasilkan 4 macam gamet (AB, Ab, aB, ab) dan rasio fenotipe klasik <b>9 : 3 : 3 : 1</b>.
+          </div>
+
+          ${renderMiniQuiz('m3')}
+
+          <div class="mt-8 flex justify-between gap-3">
+            <button onclick="goToView('m2')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+              ← SEBELUMNYA
+            </button>
+            <button onclick="markMaterialDoneAndNext('m3', 'm4')" class="btn-game px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-display font-bold text-white shadow">
+              SELANJUTNYA →
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 6: MATERI 4 - PENERAPAN HUKUM MENDEL
+    // =========================================================================
+    function renderM4() {
+      return `
+        <article class="fade-in bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-blue-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold">Materi 4 dari 4</span>
+            <button onclick="goToView('menu')" class="text-xs font-bold text-blue-600 hover:underline">← Daftar Materi</button>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-blue-700 mb-4">Penerapan Hukum Mendel dalam Kehidupan</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-4xl mb-2">🌾</div>
+              <h3 class="font-display font-bold text-emerald-800 text-lg">Pemuliaan Tanaman</h3>
+              <p class="text-sm text-slate-700 mt-1">Persilangan selektif untuk menghasilkan varietas unggul seperti <b>padi tahan hama & pulen</b> serta <b>jagung manis hibrida</b>.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+              <div class="text-4xl mb-2">🐄</div>
+              <h3 class="font-display font-bold text-blue-800 text-lg">Pemuliaan Hewan</h3>
+              <p class="text-sm text-slate-700 mt-1">Menghasilkan <b>sapi perah produksi susu tinggi</b> serta <b>ayam pedaging dan petelur unggul</b> yang tahan penyakit.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-yellow-50 border border-yellow-200 text-center">
+              <div class="text-4xl mb-2">🧬</div>
+              <h3 class="font-display font-bold text-amber-800 text-lg">Variasi Makhluk Hidup</h3>
+              <p class="text-sm text-slate-700 mt-1">Menjelaskan keanekaragaman sifat pada manusia seperti <b>warna mata, bentuk rambut, dan golongan darah</b>.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm sm:text-base mb-5">
+            <h4 class="font-display font-bold text-slate-800">Contoh Kontekstual:</h4>
+            <p class="text-slate-700 mt-1">Seorang peneliti menyilangkan varietas jagung berbiji besar tapi rentan hama dengan jagung berbiji kecil namun tahan hama. Dengan prinsip Hukum Mendel, keturunannya diseleksi sehingga didapat <b>jagung berbiji besar dan tahan hama</b>.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-600 text-white text-sm sm:text-base">
+            <strong>Ringkasan:</strong> Hukum Mendel sangat bermanfaat di bidang pertanian, peternakan, dan pemahaman variasi genetik pada manusia dan makhluk hidup di sekitar kita.
+          </div>
+
+          ${renderMiniQuiz('m4')}
+
+          <div class="mt-8 flex justify-between gap-3">
+            <button onclick="goToView('m3')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+              ← SEBELUMNYA
+            </button>
+            <button onclick="markMaterialDoneAndNext('m4', 'quiz')" class="btn-game px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 font-display font-bold text-white shadow">
+              MENUJU KUIS PEMAHAMAN →
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 7: KUIS PEMAHAMAN MATERI (5 Soal Evaluasi Gabungan)
+    // =========================================================================
+    function answerFinalQuiz(optIdx) {
+      if (state.finalQuiz.selected !== null) return;
+      state.finalQuiz.selected = optIdx;
+      const current = finalQuizQuestions[state.finalQuiz.index];
+      if (optIdx === current.answer) state.finalQuiz.score += 20;
+      render();
+    }
+
+    function nextFinalQuiz() {
+      if (state.finalQuiz.index < finalQuizQuestions.length - 1) {
+        state.finalQuiz.index++;
+        state.finalQuiz.selected = null;
+      } else {
+        state.finalQuiz.finished = true;
+        state.completed.quizAkhir = true;
+        updateProgressBar();
+        showToast('Selamat! Tombol MULAI GAME sekarang sudah terbuka!');
+      }
+      render();
+    }
+
+    function restartFinalQuiz() {
+      state.finalQuiz = { index: 0, score: 0, selected: null, finished: false };
+      render();
+    }
+
+    function renderFinalQuiz() {
+      const fq = state.finalQuiz;
+      if (fq.finished) {
+        return `
+          <section class="fade-in max-w-xl mx-auto bg-white rounded-3xl p-8 text-center shadow-xl border-2 border-emerald-200">
+            <div class="text-5xl mb-3">🎉</div>
+            <h2 class="font-display text-3xl font-bold text-emerald-700">Kuis Pemahaman Selesai!</h2>
+            <p class="text-slate-600 mt-2">Skor kamu pada evaluasi akhir materi:</p>
+            <div class="my-5 inline-flex items-center justify-center w-28 h-28 rounded-full bg-gradient-to-br from-emerald-500 to-blue-500 text-white font-display text-4xl font-bold shadow-lg">
+              ${fq.score}
+            </div>
+            <p class="text-sm font-bold text-emerald-700 mb-6">
+              ✅ Akses Game <b>MENDEL QUEST</b> sekarang sudah terbuka!
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button onclick="restartFinalQuiz()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+                Ulangi Kuis
+              </button>
+              <button onclick="goToView('prep')" class="btn-game px-6 py-3 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-900 font-display font-bold shadow-lg">
+                🎮 Persiapan Game →
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const item = finalQuizQuestions[fq.index];
+      const isAnswered = fq.selected !== null;
+      const isCorrect = fq.selected === item.answer;
+
+      return `
+        <section class="fade-in max-w-2xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-yellow-200">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full bg-yellow-100 text-amber-800 text-xs font-extrabold">${item.tag}</span>
+            <span class="text-sm font-bold text-slate-500">Soal ${fq.index + 1} / ${finalQuizQuestions.length}</span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-5">${item.q}</h2>
+          <div class="space-y-3">
+            ${item.options.map((opt, idx) => {
+              let cls = "bg-slate-50 hover:bg-blue-50 border-slate-200 text-slate-700";
+              if (isAnswered) {
+                if (idx === item.answer) cls = "bg-emerald-100 border-emerald-500 text-emerald-900 font-bold";
+                else if (idx === fq.selected) cls = "bg-rose-100 border-rose-400 text-rose-900";
+                else cls = "bg-slate-50 border-slate-200 text-slate-400 opacity-75";
+              }
+              return `
+                <button onclick="answerFinalQuiz(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition text-sm sm:text-base ${cls}">
+                  ${String.fromCharCode(65 + idx)}. ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${isAnswered ? `
+            <div class="mt-4 p-4 rounded-2xl text-sm ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-800'}">
+              <strong>${isCorrect ? '✅ Jawaban Benar!' : '💡 Pembahasan:'}</strong> ${item.exp}
+            </div>
+            <button onclick="nextFinalQuiz()" class="mt-5 w-full btn-game py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-lg shadow">
+              ${fq.index < finalQuizQuestions.length - 1 ? 'Soal Berikutnya →' : 'Lihat Hasil & Buka Game →'}
+            </button>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 8: HALAMAN PERSIAPAN PERMAINAN
+    // =========================================================================
+    function renderPrep() {
+      return `
+        <section class="fade-in max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-200 text-center">
+          <div class="text-5xl mb-2">🗺️</div>
+          <h2 class="font-display text-3xl font-bold text-emerald-700">Siap Memulai Mendel Quest?</h2>
+          <p class="text-slate-600 mt-2">Kamu telah menguasai 4 materi dan kuis pemahaman. Berikut aturan petualanganmu:</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6 text-left">
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-2xl mb-1">❤️❤️❤️</div>
+              <div class="font-display font-bold text-rose-800">3 Nyawa (Hati)</div>
+              <p class="text-xs text-slate-600 mt-0.5">Jawaban salah akan mengurangi 1 hati. Tetap teliti!</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-yellow-50 border border-yellow-200">
+              <div class="text-2xl mb-1">⭐</div>
+              <div class="font-display font-bold text-amber-800">Skor Maksimal 100</div>
+              <p class="text-xs text-slate-600 mt-0.5">Setiap level bernilai 20 poin jika dijawab benar.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+              <div class="text-2xl mb-1">🏆</div>
+              <div class="font-display font-bold text-blue-800">5 Level Tantangan</div>
+              <p class="text-xs text-slate-600 mt-0.5">Dari Dasar Genetika hingga Boss Challenge!</p>
+            </div>
+          </div>
+
+          <button onclick="goToView('game')" class="btn-game px-10 py-4 rounded-3xl bg-gradient-to-r from-yellow-400 via-amber-400 to-emerald-500 text-slate-900 font-display text-2xl font-bold shadow-xl">
+            🚀 MULAI PETUALANGAN!
+          </button>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 9: GAME MENDEL QUEST (5 LEVEL)
+    // =========================================================================
+    function answerGameOption(optIdx) {
+      if (state.game.answered) return;
+      state.game.answered = true;
+      state.game.selectedOption = optIdx;
+      const lvl = gameLevels[state.game.level];
+      if (optIdx === lvl.answer) {
+        state.game.score += 20;
+        state.game.correctCount++;
+      } else {
+        state.game.lives = Math.max(0, state.game.lives - 1);
+      }
+      render();
+    }
+
+    function nextGameLevel() {
+      if (state.game.lives === 0 || state.game.level >= gameLevels.length - 1) {
+        state.currentView = 'result';
+      } else {
+        state.game.level++;
+        state.game.answered = false;
+        state.game.selectedOption = null;
+      }
+      render();
+    }
+
+    function renderGame() {
+      const g = state.game;
+      const lvl = gameLevels[g.level];
+      const isCorrect = g.selectedOption === lvl.answer;
+
+      return `
+        <section class="fade-in max-w-2xl mx-auto">
+          <!-- HUD Game -->
+          <div class="bg-white rounded-2xl p-4 shadow-md border border-slate-100 flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-1.5 text-lg">
+              ${'❤️'.repeat(g.lives)}${'🤍'.repeat(3 - g.lives)}
+            </div>
+            <div class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-display font-bold text-sm">
+              Level ${lvl.level} / 5
+            </div>
+            <div class="px-3 py-1 rounded-full bg-yellow-100 text-amber-800 font-display font-bold text-sm">
+              ⭐ Skor: ${g.score}
+            </div>
+          </div>
+
+          <!-- Progress Level -->
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-5">
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-yellow-400 transition-all duration-300" style="width: ${(lvl.level / 5) * 100}%"></div>
+          </div>
+
+          <!-- Card Soal -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-200">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">${lvl.badge}</span>
+            <h2 class="font-display text-2xl font-bold text-slate-800">${lvl.title}</h2>
+            <p class="mt-2 p-3 rounded-2xl bg-blue-50 border border-blue-100 text-sm text-blue-900">${lvl.story}</p>
+            <p class="mt-4 font-bold text-slate-800 text-base sm:text-lg">${lvl.q}</p>
+
+            <div class="space-y-3 mt-4">
+              ${lvl.options.map((opt, idx) => {
+                let cls = "bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-800";
+                if (g.answered) {
+                  if (idx === lvl.answer) cls = "bg-emerald-100 border-emerald-500 text-emerald-900 font-bold";
+                  else if (idx === g.selectedOption) cls = "bg-rose-100 border-rose-500 text-rose-900";
+                  else cls = "bg-slate-50 border-slate-200 text-slate-400 opacity-70";
+                }
+                return `
+                  <button onclick="answerGameOption(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition text-sm sm:text-base ${cls}">
+                    ${String.fromCharCode(65 + idx)}. ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${g.answered ? `
+              <div class="mt-4 p-4 rounded-2xl text-sm ${isCorrect ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-rose-50 border border-rose-300 text-rose-900'}">
+                <strong>${isCorrect ? '🎉 Tepat sekali! (+20 Poin)' : '💔 Ups! (-1 Nyawa)'}</strong><br>
+                ${lvl.exp}
+              </div>
+              <button onclick="nextGameLevel()" class="mt-5 w-full btn-game py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-lg shadow">
+                ${(g.lives === 0 || g.level === 4) ? 'Lihat Hasil Akhir →' : 'Lanjut Level Berikutnya →'}
+              </button>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 10: HALAMAN HASIL AKHIR
+    // =========================================================================
+    function renderResult() {
+      const score = state.game.score;
+      let rank = "Penjelajah Pemula";
+      let stars = "⭐";
+      if (score >= 80) {
+        rank = "Master Genetika";
+        stars = "⭐⭐⭐";
+      } else if (score >= 40) {
+        rank = "Peneliti Muda";
+        stars = "⭐⭐";
+      }
+
+      return `
+        <section class="fade-in max-w-xl mx-auto bg-white rounded-3xl p-8 text-center shadow-2xl border-2 border-yellow-300">
+          <div class="text-4xl mb-2">${stars}</div>
+          <h2 class="font-display text-3xl font-bold text-emerald-700">Petualangan Selesai!</h2>
+          <p class="text-slate-600 mt-1">Gelar yang kamu raih:</p>
+          <div class="inline-block mt-2 px-5 py-1.5 rounded-full bg-yellow-100 border border-yellow-300 font-display text-xl font-bold text-amber-800">
+            🏆 ${rank}
+          </div>
+
+          <div class="my-6 w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-emerald-500 to-blue-600 text-white flex flex-col items-center justify-center shadow-lg">
+            <span class="text-xs font-bold opacity-90">SKOR AKHIR</span>
+            <span class="font-display text-4xl font-bold">${score}</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="goToView('game')" class="btn-game px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold shadow">
+              🔄 MAIN LAGI
+            </button>
+            <button onclick="goToView('home')" class="btn-game px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold shadow">
+              🏠 MENU UTAMA
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDERER
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('app-container');
+      const v = state.currentView;
+      if (v === 'home') container.innerHTML = renderHome();
+      else if (v === 'menu') container.innerHTML = renderMenu();
+      else if (v === 'm1') container.innerHTML = renderM1();
+      else if (v === 'm2') container.innerHTML = renderM2();
+      else if (v === 'm3') container.innerHTML = renderM3();
+      else if (v === 'm4') container.innerHTML = renderM4();
+      else if (v === 'quiz') container.innerHTML = renderFinalQuiz();
+      else if (v === 'prep') container.innerHTML = renderPrep();
+      else if (v === 'game') container.innerHTML = renderGame();
+      else if (v === 'result') container.innerHTML = renderResult();
+      updateProgressBar();
+    }
+
+    // Inisialisasi awal
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
